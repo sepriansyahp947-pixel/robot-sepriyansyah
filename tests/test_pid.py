@@ -1,3 +1,4 @@
+
 import unittest
 import sys
 from pathlib import Path
@@ -27,6 +28,22 @@ class TestPIDController(unittest.TestCase):
 
         with self.assertRaises(ValueError):
             pid.compute(100, 80, 0)
+
+    def test_anti_windup_upper_limit(self):
+        pid = PIDController(0.0, 1.0, 0.0, integral_limit=5.0)
+
+        for _ in range(10):
+            pid.compute(100, 0, 1.0)
+
+        self.assertEqual(pid.integral, 5.0)
+
+    def test_anti_windup_lower_limit(self):
+        pid = PIDController(0.0, 1.0, 0.0, integral_limit=5.0)
+
+        for _ in range(10):
+            pid.compute(0, 100, 1.0)
+
+        self.assertEqual(pid.integral, -5.0)
 
 
 if __name__ == "__main__":
